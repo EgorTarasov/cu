@@ -89,3 +89,35 @@ func firstCookie(r *http.Request) (*http.Cookie, bool) {
 
 	return cs[0], true
 }
+
+func TestUploadSolutionFileSendsBareContentType(t *testing.T) {
+	var gotType string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/micro-lms/content/upload-link" {
+			gotType = r.URL.Query().Get("contentType")
+			_ = json.NewEncoder(w).Encode(UploadLink{URL: "http://" + r.Host + "/s", Filename: "f", Version: "v"})
+
+			return
+		}
+
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	c := NewClient("secret")
+	c.setBaseURL(srv.URL)
+
+	for name, want := range map[string]string{
+		"notes.txt":   "text/plain",
+		"report.pdf":  "application/pdf",
+		"data.bin123": "application/octet-stream",
+	} {
+		path := filepath.Join(t.TempDir(), name)
+		require.NoError(t, os.WriteFile(path, []byte("x"), 0o600))
+
+		_, err := c.UploadSolutionFile(context.Background(), 1, path)
+		require.NoError(t, err)
+		require.Equal(t, want, gotType, name)
+	}
+}

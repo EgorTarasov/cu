@@ -38,10 +38,7 @@ func (c *Client) UploadSolutionFile(ctx context.Context, taskID int, path string
 
 	name := filepath.Base(path)
 
-	contentType := mime.TypeByExtension(filepath.Ext(name))
-	if contentType == "" {
-		contentType = defaultContentType
-	}
+	contentType := contentTypeOf(name)
 
 	link, err := c.GetUploadLink(ctx, fmt.Sprintf("tasks/%d/solutions", taskID), name, contentType)
 	if err != nil {
@@ -91,6 +88,22 @@ func (c *Client) SubmitSolution(ctx context.Context, taskID int, in SolutionInpu
 	}
 
 	return c.sendJSON(ctx, http.MethodPut, fmt.Sprintf(TaskSubmitEndpoint, taskID), in)
+}
+
+// contentTypeOf returns the bare media type: upload-link answers 400 to parameters
+// such as "; charset=utf-8", which mime.TypeByExtension adds for text types.
+func contentTypeOf(name string) string {
+	byExt := mime.TypeByExtension(filepath.Ext(name))
+	if byExt == "" {
+		return defaultContentType
+	}
+
+	mediaType, _, err := mime.ParseMediaType(byExt)
+	if err != nil {
+		return defaultContentType
+	}
+
+	return mediaType
 }
 
 func mediaTypeOf(contentType string) string {
