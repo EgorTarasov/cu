@@ -184,6 +184,45 @@ paths:
         "200":
           description: Signed download URL (redirects or returns URL string)
 
+  /micro-lms/content/upload-link:
+    get:
+      tags: [content]
+      summary: Get pre-signed URL for file upload
+      description: |
+        Returns a pre-signed object-storage URL. The client then uploads the file with
+        PUT to that URL (no LMS cookie) with headers Content-Type, Content-Disposition
+        (inline for application/pdf, otherwise attachment; filename="...") and
+        x-amz-meta-version set to the returned version.
+        The returned filename and version go into the solution attachment of
+        PUT /micro-lms/tasks/{taskId}/submit.
+        Solution files use directory tasks/{taskId}/solutions.
+      parameters:
+        - name: directory
+          in: query
+          required: true
+          schema:
+            type: string
+          description: "Storage directory, e.g. tasks/2442878/solutions"
+        - name: filename
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Original file name
+        - name: contentType
+          in: query
+          required: true
+          schema:
+            type: string
+          description: "MIME type, application/octet-stream when unknown"
+      responses:
+        "200":
+          description: Pre-signed upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadLink"
+
   /micro-lms/themes/{themeId}:
     get:
       tags: [content]
@@ -297,6 +336,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Task"
+
+  /micro-lms/tasks/{taskId}/start:
+    put:
+      tags: [tasks]
+      summary: Start a task ("Начать задание")
+      description: |
+        Moves the task from backlog to inProgress and sets startedAt. Until then the
+        exercise viewContent and attachments are hidden (null / empty).
+        This is the call behind the "Начать задание" button; it changes state in the LMS.
+        The response body is not used by the client.
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Empty object
+      responses:
+        "200":
+          description: Task started
+
+  /micro-lms/tasks/{taskId}/submit:
+    put:
+      tags: [tasks]
+      summary: Save the task solution ("Сохранить решение")
+      description: |
+        Replaces the whole current solution (link and attachments) of a started task.
+        It can be changed again until the deadline. Files must be uploaded first via
+        GET /micro-lms/content/upload-link.
+        The response body is not used by the client.
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolutionInput"
+      responses:
+        "200":
+          description: Solution saved
 
   # ===== Deadlines =====
   /micro-lms/deadlines:
@@ -1034,7 +1124,15 @@ components:
               format: date-time
             viewContent:
               type: string
-              description: JSON with exercise description HTML
+              nullable: true
+              description: |
+                JSON {"description": "<html>"}; null until the task is started
+            attachments:
+              type: array
+              nullable: true
+              description: Files attached to the exercise; empty or null until the task is started
+              items:
+                $ref: "#/components/schemas/Attachment"
             activity:
               $ref: "#/components/schemas/ActivityRef"
         course:
@@ -1045,6 +1143,13 @@ components:
             name:
               type: string
         theme:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        longread:
           type: object
           properties:
             id:
@@ -1070,7 +1175,69 @@ components:
             attachments:
               type: array
               items:
-                type: object
+                $ref: "#/components/schemas/Attachment"
+
+    Attachment:
+      type: object
+      description: File stored in the LMS object storage; download via GET /micro-lms/content/download-link
+      properties:
+        filename:
+          type: string
+          description: "Storage path, e.g. exercises/114890/task.pdf"
+        name:
+          type: string
+        version:
+          type: string
+        length:
+          type: integer
+          description: Size in bytes
+        mediaType:
+          type: string
+          enum: [file, image, video, audio]
+
+    SolutionInput:
+      type: object
+      required: [attachments]
+      properties:
+        solutionUrl:
+          type: string
+          description: Link to the solution; omitted when there is none
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/SolutionContent"
+
+    SolutionContent:
+      type: object
+      required: [version, filename, name, length, mediaType]
+      properties:
+        version:
+          type: string
+          description: version from the upload-link response
+        filename:
+          type: string
+          description: filename from the upload-link response
+        name:
+          type: string
+          description: Original file name
+        length:
+          type: integer
+          format: int64
+          description: Size in bytes
+        mediaType:
+          type: string
+          enum: [file, image, video, audio]
+
+    UploadLink:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Pre-signed PUT URL
+        filename:
+          type: string
+        version:
+          type: string
 
     Deadline:
       type: object
