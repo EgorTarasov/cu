@@ -12,6 +12,8 @@
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-01
+
 ### Added
 - **Ссылки на задания и работа с заданием из CLI/MCP.** `get_task`, `list_deadlines`
   и `get_course_structure` отдают прямую ссылку `…/themes/<theme>/longreads/<longread>`
