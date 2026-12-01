@@ -77,6 +77,8 @@ type DeadlineItem struct {
 	StateLabel   string
 	Deadline     DeadLine
 	Reviewer     *Reviewer
+	// URL is the web link to the longread that holds the exercise.
+	URL string
 	// TaskID is the assignment-instance ID accepted by `cuni task` / get_task.
 	TaskID int
 }

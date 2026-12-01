@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/EgorTarasov/cu/internal/gateway/cu"
 	"github.com/EgorTarasov/cu/internal/model"
 )
 
@@ -26,6 +27,7 @@ func (uc *UseCase) Get(ctx context.Context, in model.TaskGetInput) (*model.TaskO
 	out := &model.TaskOutput{
 		CourseName:      t.Course.Name,
 		ThemeName:       t.Theme.Name,
+		URL:             cu.LongreadURL(t.Course.ID, t.Theme.ID, t.Longread.ID),
 		ExerciseName:    t.Exercise.Name,
 		ActivityName:    t.Exercise.Activity.Name,
 		ActivityWeight:  t.Exercise.Activity.Weight * percentMul,

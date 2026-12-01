@@ -77,6 +77,8 @@ func printDeadlines(result *model.DeadlinesListOutput) {
 			fmt.Printf("   %s\n", dl.CourseName)
 		}
 
+		fmt.Printf("   %s\n", dl.URL)
+
 		if dl.Reviewer != nil {
 			fmt.Printf("   reviewer: %s\n", dl.Reviewer.FullName())
 		}

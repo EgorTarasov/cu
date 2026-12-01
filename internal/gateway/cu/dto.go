@@ -298,14 +298,23 @@ type Task struct {
 
 // TaskExercise is the exercise info embedded in a task.
 type TaskExercise struct {
-	StartDate   *time.Time  `json:"startDate"`
-	Deadline    time.Time   `json:"deadline"`
-	Activity    ActivityRef `json:"activity"`
-	Name        string      `json:"name"`
-	Type        string      `json:"type"`
-	ViewContent string      `json:"viewContent"`
-	ID          int         `json:"id"`
-	MaxScore    int         `json:"maxScore"`
+	StartDate   *time.Time   `json:"startDate"`
+	Deadline    time.Time    `json:"deadline"`
+	Activity    ActivityRef  `json:"activity"`
+	Name        string       `json:"name"`
+	Type        string       `json:"type"`
+	ViewContent string       `json:"viewContent"`
+	Attachments []Attachment `json:"attachments"`
+	ID          int          `json:"id"`
+	MaxScore    int          `json:"maxScore"`
+}
+
+// Attachment is a file attached to an exercise.
+type Attachment struct {
+	Filename string `json:"filename"`
+	Name     string `json:"name"`
+	Version  string `json:"version"`
+	Length   int    `json:"length"`
 }
 
 // TaskStudent is the student info embedded in a task.
@@ -318,8 +327,31 @@ type TaskStudent struct {
 
 // Solution represents a task solution.
 type Solution struct {
-	Type        string `json:"type"`
-	SolutionURL string `json:"solutionUrl"`
+	Type        string       `json:"type"`
+	SolutionURL string       `json:"solutionUrl"`
+	Attachments []Attachment `json:"attachments"`
+}
+
+// SolutionInput is the body of PUT /tasks/{id}/submit. It replaces the whole current solution.
+type SolutionInput struct {
+	SolutionURL string            `json:"solutionUrl,omitempty"`
+	Attachments []SolutionContent `json:"attachments"`
+}
+
+// SolutionContent is an uploaded file referenced from a solution.
+type SolutionContent struct {
+	Version   string `json:"version"`
+	Filename  string `json:"filename"`
+	Name      string `json:"name"`
+	MediaType string `json:"mediaType"`
+	Length    int64  `json:"length"`
+}
+
+// UploadLink is the response of GET /content/upload-link.
+type UploadLink struct {
+	URL      string `json:"url"`
+	Filename string `json:"filename"`
+	Version  string `json:"version"`
 }
 
 // CourseExercises represents exercises list for a course.

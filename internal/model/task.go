@@ -49,6 +49,7 @@ type TaskGetInput struct {
 type TaskOutput struct {
 	CourseName      string
 	ThemeName       string
+	URL             string
 	ExerciseName    string
 	ActivityName    string
 	ActivityWeight  float64
