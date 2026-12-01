@@ -138,7 +138,9 @@ export CU_BFF_COOKIE="ваше-значение-cookie"
 | `cuni deadlines [course]` | Ближайшие дедлайны | [docs/deadlines.md](docs/deadlines.md) |
 | `cuni grades [course]` | Оценки и ведомость | [docs/grades.md](docs/grades.md) |
 | `cuni materials <course>` | Скачать PDF и ссылки на материалы | [docs/materials.md](docs/materials.md) |
-| `cuni task <id>` | Детали задания | [docs/task.md](docs/task.md) |
+| `cuni task <id>` | Детали задания и прямая ссылка на него | [docs/task.md](docs/task.md) |
+| `cuni task download <id>` | Скачать текст, файлы и своё решение | [docs/task.md](docs/task.md) |
+| `cuni task submit <id>` | Загрузить файлы и сохранить решение | [docs/task.md](docs/task.md) |
 
 Курс можно указать по **ID** (`901`) или по **названию** (`go`, `sql`, `алгоритмы`) — поиск регистронезависимый.
 
