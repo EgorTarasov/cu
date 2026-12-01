@@ -12,6 +12,17 @@
 
 ## [Unreleased]
 
+### Added
+- **Ссылки на задания и работа с заданием из CLI/MCP.** `get_task`, `list_deadlines`
+  и `get_course_structure` отдают прямую ссылку `…/themes/<theme>/longreads/<longread>`
+  (id темы берётся из `theme.id` в ответах API). `cuni task download <id> --dir D
+  [--start]` / тул `download_task` сохраняют текст (`task.md`), вложения и уже
+  отправленное решение; задание в `backlog` стартует (`PUT /tasks/{id}/start`) только
+  с `--start` / `start=true`. `cuni task submit <id> --file F… [--url U]` / тул
+  `submit_task_solution` (нужен `confirm=true`) загружают файлы через
+  `/content/upload-link` и сохраняют решение (`PUT /tasks/{id}/submit`);
+  новое решение целиком заменяет прежнее.
+
 ## [0.1.10] - 2026-10-30
 
 ### Added

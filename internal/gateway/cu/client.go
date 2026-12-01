@@ -25,8 +25,11 @@ const (
 	LongreadMaterialsEndpoint     = "/api/micro-lms/longreads/%d/materials"
 	CurrentStudentEndpoint        = "/api/micro-lms/students/me"
 	TaskEndpoint                  = "/api/micro-lms/tasks/%d"
+	TaskStartEndpoint             = "/api/micro-lms/tasks/%d/start"
 	DeadlinesEndpoint             = "/api/micro-lms/deadlines"
 	DownloadLinkEndpoint          = "/api/micro-lms/content/download-link"
+	UploadLinkEndpoint            = "/api/micro-lms/content/upload-link"
+	TaskSubmitEndpoint            = "/api/micro-lms/tasks/%d/submit"
 
 	DefaultTimeout = 30 * time.Second
 )

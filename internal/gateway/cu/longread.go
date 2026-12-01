@@ -38,7 +38,26 @@ func (c *Client) DownloadFile(ctx context.Context, material Material, destDir st
 		return "", fmt.Errorf("material is not a file, got discriminator: %s", material.Discriminator)
 	}
 
-	downloadURL, err := c.GetDownloadLink(ctx, material.Filename, material.Version)
+	filename := material.Content.Name
+	if filename == "" {
+		filename = filepath.Base(material.Filename)
+	}
+
+	return c.downloadTo(ctx, material.Filename, material.Version, filename, destDir)
+}
+
+// DownloadAttachment saves an exercise attachment into destDir and returns its path.
+func (c *Client) DownloadAttachment(ctx context.Context, att Attachment, destDir string) (string, error) {
+	name := att.Name
+	if name == "" {
+		name = att.Filename
+	}
+
+	return c.downloadTo(ctx, att.Filename, att.Version, filepath.Base(name), destDir)
+}
+
+func (c *Client) downloadTo(ctx context.Context, remoteName, version, filename, destDir string) (string, error) {
+	downloadURL, err := c.GetDownloadLink(ctx, remoteName, version)
 	if err != nil {
 		return "", fmt.Errorf("failed to get download link: %w", err)
 	}
@@ -60,11 +79,6 @@ func (c *Client) DownloadFile(ctx context.Context, material Material, destDir st
 
 	if err = os.MkdirAll(destDir, 0o750); err != nil {
 		return "", fmt.Errorf("failed to create destination directory: %w", err)
-	}
-
-	filename := material.Content.Name
-	if filename == "" {
-		filename = filepath.Base(material.Filename)
 	}
 
 	destPath := filepath.Join(destDir, filename)

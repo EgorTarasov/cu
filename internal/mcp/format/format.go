@@ -74,10 +74,10 @@ func CourseStructure(overview *cu.CourseOverview) string {
 			exerciseCount += len(lr.Exercises)
 		}
 
-		fmt.Fprintf(&b, "### %d. %s\n", theme.Order, theme.Name)
+		fmt.Fprintf(&b, "### %d. %s (theme#%d)\n", theme.Order, theme.Name, theme.ID)
 
 		for _, lr := range theme.Longreads {
-			fmt.Fprintf(&b, "- **%s** (longread#%d)\n", lr.Name, lr.ID)
+			fmt.Fprintf(&b, "- **%s** (longread#%d) %s\n", lr.Name, lr.ID, cu.LongreadURL(overview.ID, theme.ID, lr.ID))
 			for _, ex := range lr.Exercises {
 				dl := ""
 				if ex.Deadline != nil {
@@ -107,8 +107,8 @@ func Deadlines(result *model.DeadlinesListOutput) string {
 		return b.String()
 	}
 
-	b.WriteString("| Task ID | Urgency | Status | Time Left | Deadline | Exercise | Course |\n")
-	b.WriteString("|---------|---------|--------|-----------|----------|----------|--------|\n")
+	b.WriteString("| Task ID | Urgency | Status | Time Left | Deadline | Exercise | Course | Link |\n")
+	b.WriteString("|---------|---------|--------|-----------|----------|----------|--------|------|\n")
 
 	urgent, soon := 0, 0
 
@@ -126,10 +126,10 @@ func Deadlines(result *model.DeadlinesListOutput) string {
 			// default
 		}
 
-		fmt.Fprintf(&b, "| %d | %s | %s | %s | %s | %s | %s |\n",
+		fmt.Fprintf(&b, "| %d | %s | %s | %s | %s | %s | %s | %s |\n",
 			dl.TaskID, icon, dl.StateLabel, dl.Deadline.TimeLeft(),
 			dl.Deadline.Format(model.DateTimeShortFormat),
-			dl.ExerciseName, dl.CourseName,
+			dl.ExerciseName, dl.CourseName, dl.URL,
 		)
 	}
 
@@ -212,6 +212,7 @@ func Task(t *model.TaskOutput) string {
 	fmt.Fprintf(&b, "## Task: %s\n\n", t.ExerciseName)
 	fmt.Fprintf(&b, "**Course:** %s\n", t.CourseName)
 	fmt.Fprintf(&b, "**Theme:** %s\n", t.ThemeName)
+	fmt.Fprintf(&b, "**Link:** %s\n", t.URL)
 	fmt.Fprintf(&b, "**Activity:** %s (%.0f%%)\n\n",
 		t.ActivityName, t.ActivityWeight)
 

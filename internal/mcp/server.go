@@ -26,9 +26,11 @@ import (
 
 	"github.com/EgorTarasov/cu/internal/gateway/cu"
 	"github.com/EgorTarasov/cu/internal/mcp/tool/deadlines"
+	"github.com/EgorTarasov/cu/internal/mcp/tool/downloadtask"
 	"github.com/EgorTarasov/cu/internal/mcp/tool/grades"
 	"github.com/EgorTarasov/cu/internal/mcp/tool/listcourses"
 	"github.com/EgorTarasov/cu/internal/mcp/tool/materials"
+	"github.com/EgorTarasov/cu/internal/mcp/tool/submittask"
 	"github.com/EgorTarasov/cu/internal/mcp/tool/task"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -48,6 +50,10 @@ type LMSClient interface {
 	GetActivitiesPerformance(ctx context.Context, courseID int) (*cu.ActivitiesPerformance, error)
 	GetCourseExercises(ctx context.Context, courseID int) (*cu.CourseExercises, error)
 	GetTask(ctx context.Context, taskID int) (*cu.Task, error)
+	StartTask(ctx context.Context, taskID int) error
+	UploadSolutionFile(ctx context.Context, taskID int, path string) (*cu.SolutionContent, error)
+	SubmitSolution(ctx context.Context, taskID int, in cu.SolutionInput) error
+	DownloadAttachment(ctx context.Context, att cu.Attachment, destDir string) (string, error)
 	GetLongread(ctx context.Context, longreadID int) (*cu.Longread, error)
 	GetLongReadContent(ctx context.Context, longReadID int) (*cu.MaterialsResponse, error)
 	DownloadFile(ctx context.Context, material cu.Material, destDir string) (string, error)
@@ -120,6 +126,8 @@ func (s *Server) registerTools() {
 	mcp.AddTool(s.srv, longreadsummary.Definition, longreadsummary.NewHandler(s.lms))
 	mcp.AddTool(s.srv, deadlines.Definition, deadlines.NewHandler(s.lms))
 	mcp.AddTool(s.srv, task.Definition, task.NewHandler(s.lms))
+	mcp.AddTool(s.srv, downloadtask.Definition, downloadtask.NewHandler(s.lms))
+	mcp.AddTool(s.srv, submittask.Definition, submittask.NewHandler(s.lms))
 	mcp.AddTool(s.srv, grades.Definition, grades.NewHandler(s.lms))
 	mcp.AddTool(s.srv, materials.Definition, materials.NewHandler(s.lms))
 	mcp.AddTool(s.srv, readmaterial.Definition, readmaterial.NewHandler(s.lms, s.gitlab))

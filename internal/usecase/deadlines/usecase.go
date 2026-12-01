@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/EgorTarasov/cu/internal/gateway/cu"
 	"github.com/EgorTarasov/cu/internal/model"
 )
 
@@ -49,6 +50,7 @@ func (uc *UseCase) List(ctx context.Context, in model.DeadlinesListInput) (*mode
 			CourseName:   dl.Course.Name,
 			State:        model.TaskState(dl.State),
 			Deadline:     model.DeadLine(dl.Deadline),
+			URL:          cu.LongreadURL(dl.Course.ID, dl.Theme.ID, dl.Longread.ID),
 		}
 		if dl.Reviewer != nil {
 			item.Reviewer = &model.Reviewer{
